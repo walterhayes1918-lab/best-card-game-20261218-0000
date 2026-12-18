@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BURN OR BANK — 72 cards, 8 river keepers</title>
+<style>
+@font-face{font-family:'Playfair Display';src:url('fonts/PlayfairDisplay.ttf') format('truetype');font-weight:400 900}
+@font-face{font-family:'Poppins';src:url('fonts/Poppins-Regular.ttf') format('truetype');font-weight:400}
+@font-face{font-family:'Poppins';src:url('fonts/Poppins-Bold.ttf') format('truetype');font-weight:700 900}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#100F0F;overflow:hidden;font-family:'Poppins',sans-serif;color:#FFFCF0}
+#stage{position:absolute;left:50%;top:50%;width:1280px;height:720px;transform-origin:center center;
+  background:url('assets/table.jpg') center/cover no-repeat;overflow:hidden;border-radius:6px;
+  box-shadow:0 30px 90px rgba(0,0,0,.8)}
+#stage::after{content:'';position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(ellipse 90% 80% at 50% 42%,transparent 55%,rgba(16,15,15,.55) 100%)}
+/* ---------- left rail ---------- */
+#rail{position:absolute;left:0;top:0;bottom:0;width:212px;z-index:5;padding:18px 16px;
+  background:linear-gradient(90deg,rgba(16,15,15,.88),rgba(16,15,15,.72) 78%,transparent)}
+#rail .game-title{font-family:'Playfair Display',serif;font-size:25px;font-weight:900;line-height:1.05;letter-spacing:.5px}
+#rail .game-title .burn{color:#DA702C}#rail .game-title .bank{color:#879A39}
+#rail .subtitle{font-size:10.5px;letter-spacing:1.4px;white-space:nowrap;color:#CECDC3;margin:4px 0 14px}
+.stat-label{font-size:10px;letter-spacing:2.5px;color:#B7B5AC;margin-top:12px}
+#score{font-size:46px;font-weight:900;line-height:1;color:#FFFCF0}
+#target-line{font-size:13px;color:#E6E4D9;margin-top:3px}
+.bar{height:9px;background:rgba(255,252,240,.16);border-radius:5px;margin-top:6px;overflow:hidden}
+.bar>i{display:block;height:100%;border-radius:5px;transition:width .45s ease}
+#target-bar>i{background:linear-gradient(90deg,#AD8301,#D0A215)}
+#mult{font-size:58px;font-weight:900;line-height:1;color:#D0A215;text-shadow:0 0 26px rgba(208,162,21,.45)}
+#mult.pulse{animation:pulse .5s ease}
+@keyframes pulse{40%{transform:scale(1.18)}}
+#life{font-size:34px;font-weight:900;line-height:1.1;color:#D14D41}
+#life-bar>i{background:linear-gradient(90deg,#AF3029,#D14D41)}
+#deck-line{font-size:15px;font-weight:700;color:#E6E4D9}
+#depth{margin-top:16px;padding:10px 11px;border:1px solid rgba(255,252,240,.22);border-radius:10px;
+  background:rgba(16,15,15,.55);font-size:12.5px;line-height:1.65;color:#E6E4D9}
+#depth b{color:#D0A215;font-size:15px}
+#relics{margin-top:10px;font-size:11px;line-height:1.55;color:#CECDC3}
+#relics b{color:#3AA99F;letter-spacing:1.5px;font-size:10px}
+#best-line{position:absolute;left:16px;bottom:14px;font-size:11px;color:#878580;letter-spacing:1px}
+/* ---------- top ladder ---------- */
+#ladder{position:absolute;left:232px;top:14px;z-index:5;display:flex;gap:7px;align-items:center}
+.rung{width:44px;height:44px;border-radius:50%;overflow:hidden;border:2px solid rgba(255,252,240,.35);
+  filter:grayscale(.85) brightness(.75);position:relative;flex:none;background:#282726}
+.rung img{width:100%;height:100%;object-fit:cover;object-position:top center}
+.rung.now{border-color:#D0A215;filter:none;box-shadow:0 0 14px rgba(208,162,21,.65)}
+.rung.done{border-color:#879A39;filter:none}
+.rung.done::after{content:'✓';position:absolute;inset:0;display:grid;place-items:center;
+  font-size:20px;font-weight:900;color:#FFFCF0;background:rgba(102,128,11,.45)}
+#ladder-label{font-size:11px;letter-spacing:2px;color:#E6E4D9;margin-left:6px;text-shadow:0 1px 6px #000}
+/* ---------- keeper panel ---------- */
+#keeper-panel{position:absolute;right:0;top:0;bottom:0;width:292px;z-index:4;
+  background:linear-gradient(270deg,rgba(16,15,15,.9),rgba(16,15,15,.55) 75%,transparent);padding:16px 18px 0 34px}
+#keeper-img{width:238px;height:352px;object-fit:cover;object-position:top center;border-radius:14px;
+  border:3px solid rgba(208,162,21,.75);box-shadow:0 18px 44px rgba(0,0,0,.65);display:block;margin-left:auto}
+#keeper-name{font-family:'Playfair Display',serif;font-size:23px;font-weight:900;text-align:right;margin-top:10px;line-height:1.1}
+#keeper-rule{font-size:12.5px;color:#E6E4D9;text-align:right;margin-top:5px;line-height:1.45}
+#keeper-threat{font-size:12.5px;font-style:italic;color:#D0A215;text-align:right;margin-top:5px}
+#opp-hand{position:absolute;right:206px;top:256px;display:flex;z-index:6;perspective:720px}
+#opp-hand::after{content:'';position:absolute;left:-14px;right:-34px;bottom:-20px;height:30px;z-index:-1;
+  border-radius:50%;filter:blur(3px);
+  background:radial-gradient(ellipse at center,rgba(0,0,0,.6) 0%,rgba(0,0,0,.32) 55%,transparent 72%)}
+.opp-card{width:56px;height:80px;border-radius:7px;margin-left:-25px;position:relative;
+  transform-origin:50% 135%;
+  background:
+    radial-gradient(circle at 50% 44%,rgba(240,208,137,.30) 0 9px,rgba(240,208,137,.10) 13px,transparent 17px),
+    repeating-radial-gradient(circle at 50% 122%,rgba(240,208,137,.17) 0 2px,transparent 2px 9px),
+    repeating-linear-gradient(115deg,rgba(255,252,240,.055) 0 1px,transparent 1px 3px),
+    linear-gradient(158deg,#B8402F 0%,#93302A 52%,#6E1F1A 100%);
+  border:1px solid #E8D9B0;
+  box-shadow:inset 0 0 0 3px rgba(110,31,26,.92),inset 0 0 0 4px rgba(208,162,21,.7),
+    inset 0 12px 15px rgba(255,220,170,.20),inset 0 -14px 17px rgba(0,0,0,.48),
+    0 12px 17px rgba(0,0,0,.58),3px 5px 7px rgba(0,0,0,.42)}
+.opp-card::after{content:'◆';position:absolute;inset:0;display:grid;place-items:center;
+  color:rgba(240,208,137,.9);font-size:15px;text-shadow:0 1px 2px rgba(0,0,0,.65)}
+/* ---------- intent + choices ---------- */
+#intent{position:absolute;left:50%;top:76px;transform:translateX(-58%);z-index:6;text-align:center}
+#intent-banner{display:inline-flex;align-items:center;gap:14px;padding:9px 22px 9px 14px;border-radius:14px;
+  background:linear-gradient(180deg,rgba(140,42,36,.94),rgba(92,26,22,.94));
+  border:2px solid #D14D41;box-shadow:0 14px 34px rgba(0,0,0,.6)}
+#intent-card{width:58px;height:80px;border-radius:8px;color:#100F0F;
+  background:repeating-linear-gradient(0deg,rgba(120,90,40,.05) 0 1px,transparent 1px 3px),
+    radial-gradient(ellipse 120% 90% at 50% 28%,#FFFCF0 0%,#F5ECD4 60%,#E7D7B4 100%);
+  border:1px solid #C9B98C;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  box-shadow:inset 0 0 0 1px rgba(255,252,240,.7),inset 0 -10px 16px rgba(150,110,50,.25),0 8px 18px rgba(0,0,0,.55)}
+#intent-card .v{font-size:30px;font-weight:900;line-height:1}
+#intent-card .s{font-size:24px;line-height:1}
+#intent-text{text-align:left}
+#intent-text .will{font-size:12px;letter-spacing:3px;color:#F2C9C4}
+#intent-text .take{font-size:31px;font-weight:900;line-height:1.05}
+#intent-sub{margin-top:7px;font-size:13px;color:#FFFCF0;text-shadow:0 2px 8px #000,0 0 3px #000}
+#choices{position:absolute;left:50%;top:252px;transform:translateX(-58%);z-index:6;display:flex;gap:18px}
+.choice-btn{width:238px;min-height:106px;padding:14px 19px 15px;border-radius:10px;border:2px solid #8A6A2F;cursor:pointer;text-align:left;
+  font-family:'Poppins',sans-serif;color:#FFFCF0;transition:transform .15s ease,box-shadow .15s ease;
+  background:
+    radial-gradient(circle at 13px 13px,#FFE9B0 0 2.2px,#7A5A20 3.2px,rgba(0,0,0,.45) 4.2px,transparent 5px),
+    radial-gradient(circle at calc(100% - 13px) 13px,#FFE9B0 0 2.2px,#7A5A20 3.2px,rgba(0,0,0,.45) 4.2px,transparent 5px),
+    radial-gradient(circle at 13px calc(100% - 13px),#FFE9B0 0 2.2px,#7A5A20 3.2px,rgba(0,0,0,.45) 4.2px,transparent 5px),
+    radial-gradient(circle at calc(100% - 13px) calc(100% - 13px),#FFE9B0 0 2.2px,#7A5A20 3.2px,rgba(0,0,0,.45) 4.2px,transparent 5px),
+    repeating-linear-gradient(94deg,rgba(0,0,0,.13) 0 3px,transparent 3px 11px,rgba(255,230,190,.05) 11px 13px,transparent 13px 23px),
+    linear-gradient(115deg,rgba(255,236,200,.14) 0%,transparent 42%,rgba(0,0,0,.18) 100%),
+    linear-gradient(180deg,var(--wood1),var(--wood2));
+  box-shadow:inset 0 1px 0 rgba(255,236,200,.38),inset 0 -12px 20px rgba(0,0,0,.5),
+    inset 0 0 0 1px rgba(0,0,0,.4),0 15px 32px rgba(0,0,0,.62)}
+.choice-btn:hover{transform:translateY(-3px)}
+.choice-btn .verb{font-family:'Playfair Display',serif;font-size:30px;font-weight:900;letter-spacing:3px;line-height:1;
+  text-shadow:0 2px 3px rgba(0,0,0,.7),0 -1px 0 rgba(255,236,200,.28)}
+.choice-btn .detail{font-size:13.5px;margin-top:6px;line-height:1.45;text-shadow:0 1px 2px rgba(0,0,0,.75)}
+#btn-bank{--wood1:#556B14;--wood2:#36450B}
+#btn-burn{--wood1:#96400F;--wood2:#622A08}
+.choice-btn:disabled{opacity:.45;cursor:default;transform:none}
+#selected-line{position:absolute;left:50%;top:366px;transform:translateX(-58%);z-index:6;
+  font-size:13.5px;color:#FFFCF0;text-shadow:0 2px 8px #000;background:rgba(16,15,15,.55);
+  padding:5px 14px;border-radius:20px;white-space:nowrap}
+/* ---------- hand ---------- */
+#hand{position:absolute;left:50%;bottom:20px;transform:translateX(-57%);z-index:7;display:flex;align-items:flex-end;perspective:1050px}
+.card{width:142px;height:196px;margin:0 -13px;border-radius:13px;color:#100F0F;position:relative;cursor:pointer;
+  transform-origin:50% 112%;
+  background:
+    repeating-linear-gradient(0deg,rgba(120,90,40,.05) 0 1px,transparent 1px 3px),
+    repeating-linear-gradient(90deg,rgba(120,90,40,.04) 0 1px,transparent 1px 4px),
+    radial-gradient(ellipse 125% 92% at 50% 26%,#FFFCF0 0%,#F6EDD6 56%,#E9D9B6 100%);
+  border:1px solid #C9B98C;
+  box-shadow:inset 0 0 0 1px rgba(255,252,240,.75),inset 0 -16px 24px rgba(150,110,50,.24),
+    inset 0 10px 18px rgba(255,252,240,.5),0 22px 32px rgba(0,0,0,.58),0 5px 9px rgba(0,0,0,.52);
+  transition:transform .18s ease,box-shadow .18s ease}
+.card::before{content:'';position:absolute;inset:6px;border:1px solid rgba(138,106,47,.6);border-radius:8px;
+  pointer-events:none;box-shadow:inset 0 0 0 1px rgba(255,252,240,.55)}
+.card:hover{transform:translateY(-16px) rotate(0deg) rotateX(0deg)!important;z-index:9}
+.card.selected{transform:translateY(-30px) rotate(0deg) rotateX(0deg)!important;z-index:10;
+  box-shadow:inset 0 0 0 1px rgba(255,252,240,.75),inset 0 -16px 24px rgba(150,110,50,.24),
+    0 26px 44px rgba(0,0,0,.65),0 0 0 2px #D0A215,0 0 26px rgba(208,162,21,.5)}
+.card .corner{position:absolute;left:11px;top:8px;text-align:center;line-height:1}
+.card .corner .v{font-family:'Playfair Display',serif;font-size:32px;font-weight:900;
+  text-shadow:0 1px 0 rgba(255,252,240,.85)}
+.card .corner .s{font-family:'Playfair Display',serif;font-size:23px}
+.card .corner.br{left:auto;top:auto;right:11px;bottom:8px;transform:rotate(180deg)}
+.card .pip{position:absolute;inset:0;display:grid;place-items:center;font-family:'Playfair Display',serif;
+  font-size:78px;opacity:.9;text-shadow:0 1px 0 rgba(255,252,240,.85),0 3px 6px rgba(90,60,20,.38)}
+.card.red{color:#A02C22}
+.card.special{padding:0;overflow:visible;color:#FFFCF0;
+  background:linear-gradient(180deg,#3E2F1D,#251B10)}
+.card.special img{width:100%;height:132px;object-fit:cover;display:block;border-radius:11px 11px 0 0}
+.card.special .sp-name{font-family:'Playfair Display',serif;font-size:16.5px;font-weight:900;padding:6px 9px 0;line-height:1.1}
+.card.special .sp-val{font-size:12px;color:#D0A215;padding:1px 9px;font-weight:700}
+.tag{position:absolute;left:50%;top:-15px;transform:translateX(-42%) rotate(-1.2deg);z-index:11;white-space:nowrap;
+  font-family:'Playfair Display',serif;font-size:14.5px;font-weight:900;letter-spacing:.8px;
+  padding:5px 14px 5px 19px;border-radius:4px;color:#F0D089;
+  background:
+    radial-gradient(circle at 9px 50%,#FFE9B0 0 1.8px,#8A6A2F 2.6px,rgba(0,0,0,.5) 3.4px,transparent 4.2px),
+    repeating-linear-gradient(93deg,rgba(0,0,0,.18) 0 2px,transparent 2px 6px),
+    linear-gradient(180deg,#57431F 0%,#36280F 55%,#241A0A 100%);
+  border:1px solid #C9A227;
+  box-shadow:inset 0 1px 0 rgba(255,233,176,.5),inset 0 -7px 11px rgba(0,0,0,.55),
+    0 9px 17px rgba(0,0,0,.62);text-shadow:0 1px 2px rgba(0,0,0,.8)}
+.tag.bank-tag{border-color:#A9BC5F}
+.tag.burn-tag{transform:translateX(-34%) rotate(1.2deg);border-color:#DA702C;color:#FFD9A0}
+/* ---------- burn effect v5: physical char/curl/sparks, no glow rectangle ---------- */
+#burn-fx{position:absolute;inset:0;z-index:8;pointer-events:none;display:none}
+#burn-fx.on{display:block}
+#burn-shadow{position:absolute;left:528px;top:532px;width:152px;height:34px;border-radius:50%;
+  background:radial-gradient(ellipse at center,rgba(0,0,0,.62) 0%,rgba(0,0,0,.3) 55%,transparent 75%);
+  filter:blur(3px)}
+/* tiny ember warm light only: peak alpha .18, radius 59px (half the card width) */
+#burn-emberlight{position:absolute;left:545px;top:424px;width:118px;height:118px;border-radius:50%;
+  mix-blend-mode:screen;
+  background:radial-gradient(circle at center,rgba(255,158,64,.18) 0%,rgba(240,110,36,.10) 38%,
+    rgba(200,70,20,.04) 62%,transparent 82%)}
+#burn-card{position:absolute;left:545px;top:398px;width:118px;height:154px;
+  transform:perspective(720px) rotateX(15deg) rotate(-6deg);
+  transform-origin:50% 92%;border-radius:11px;color:#2A1A0E;
+  filter:drop-shadow(0 16px 18px rgba(0,0,0,.55));
+  animation:burncurl 1.15s ease-out}
+@keyframes burncurl{from{transform:perspective(720px) rotateX(4deg) rotate(-3deg)}
+  to{transform:perspective(720px) rotateX(15deg) rotate(-6deg)}}
+/* surviving paper: top ~45%, torn away along an irregular char line (no straight edge) */
+.burn-face{position:absolute;inset:0;border-radius:11px;overflow:hidden;
+  clip-path:polygon(0 0,100% 0,100% 51%,96% 45%,92% 56%,87% 49%,82% 42%,76% 51%,
+    71% 44%,66% 55%,61% 48%,56% 40%,50% 52%,45% 46%,39% 57%,35% 49%,29% 43%,
+    24% 54%,19% 47%,13% 41%,9% 50%,4% 45%,0 52%);
+  background:
+    radial-gradient(ellipse 90% 46% at 50% 108%,rgba(96,52,20,.85) 0%,rgba(150,96,48,.45) 46%,transparent 78%),
+    repeating-linear-gradient(0deg,rgba(120,90,40,.06) 0 1px,transparent 1px 3px),
+    radial-gradient(ellipse 125% 92% at 50% 22%,#FFFCF0 0%,#F3E6C8 52%,#DCC493 82%,#B98F57 100%);
+  box-shadow:inset 0 0 0 1px rgba(255,252,240,.7),inset 0 -18px 22px rgba(110,64,28,.5)}
+.burn-face img{width:100%;height:100%;object-fit:cover;display:block;
+  filter:sepia(.35) brightness(.92)}
+/* carbonised lower half: jagged top edge, ash-grey patches, ember cracks */
+.burn-char{position:absolute;inset:0;border-radius:11px;
+  clip-path:polygon(0 55%,4% 48%,9% 53%,13% 44%,19% 50%,24% 57%,29% 46%,35% 52%,
+    39% 60%,45% 49%,50% 55%,56% 43%,61% 51%,66% 58%,71% 47%,76% 54%,82% 45%,
+    87% 52%,92% 59%,96% 48%,100% 54%,100% 100%,0 100%);
+  background:
+    radial-gradient(ellipse 26% 12% at 24% 66%,rgba(255,116,32,.5) 0%,transparent 70%),
+    radial-gradient(ellipse 20% 10% at 68% 58%,rgba(255,140,44,.45) 0%,transparent 70%),
+    radial-gradient(ellipse 16% 9% at 46% 80%,rgba(255,96,24,.4) 0%,transparent 72%),
+    radial-gradient(ellipse 34% 18% at 78% 88%,rgba(140,132,120,.5) 0%,transparent 74%),
+    radial-gradient(ellipse 30% 16% at 18% 92%,rgba(120,112,100,.45) 0%,transparent 74%),
+    radial-gradient(ellipse 22% 12% at 52% 96%,rgba(150,142,128,.4) 0%,transparent 74%),
+    repeating-linear-gradient(24deg,rgba(0,0,0,.5) 0 2px,transparent 2px 7px),
+    repeating-linear-gradient(-38deg,rgba(70,58,44,.35) 0 1px,transparent 1px 6px),
+    linear-gradient(180deg,#96602C 38%,#5E3A1A 50%,#2A180B 64%,#17100A 82%,#0D0A08 100%);
+  filter:blur(.6px) drop-shadow(0 -1px 2px rgba(255,122,40,.45))}
+/* curled top edge: paper flap folding toward viewer, highlight on the fold */
+.curl-flap{position:absolute;left:1px;right:1px;top:0;height:22px;border-radius:11px 11px 3px 3px;
+  transform-origin:50% 100%;transform:rotateX(-56deg);
+  background:linear-gradient(180deg,#8A6F45 0%,#B99B68 34%,#E4D2A8 66%,#C8AB76 100%);
+  box-shadow:0 7px 10px rgba(60,36,12,.45),inset 0 -3px 5px rgba(120,84,36,.5)}
+.curl-shade{position:absolute;inset:0;border-radius:11px;pointer-events:none;
+  background:linear-gradient(96deg,rgba(255,250,232,.34) 0%,transparent 26%,
+    transparent 68%,rgba(52,32,14,.42) 92%,rgba(30,18,8,.6) 100%)}
+#burn-card .corner{position:absolute;left:10px;top:26px;text-align:center;line-height:1;opacity:.88}
+#burn-card .corner .v{font-family:'Playfair Display',serif;font-size:29px;font-weight:900}
+#burn-card .corner .s{font-family:'Playfair Display',serif;font-size:21px}
+#burn-card .pip{position:absolute;left:0;right:0;top:34px;text-align:center;
+  font-family:'Playfair Display',serif;font-size:52px;opacity:.55}
+.spark{position:absolute;border-radius:50%;background:#FFE3A1;opacity:.98;
+  box-shadow:0 0 7px 2px rgba(255,150,50,.6);animation:spark-rise 1.05s ease-out infinite}
+@keyframes spark-rise{from{transform:translateY(0) translateX(0);opacity:1}
+  to{transform:translateY(-72px) translateX(14px);opacity:0}}
+.ash-bit{position:absolute;background:linear-gradient(140deg,#8E867A,#57504A);
+  clip-path:polygon(12% 0,88% 18%,100% 72%,46% 100%,0 64%);opacity:.9}
+/* cost/gain as small wood-and-brass plaques rising beside the charred card */
+.burn-plaque{position:absolute;z-index:12;min-width:66px;padding:7px 13px 8px;text-align:center;
+  font-family:'Playfair Display',serif;font-size:27px;font-weight:900;line-height:1;border-radius:6px;
+  color:#F0D089;border:1px solid #C9A227;
+  background:
+    radial-gradient(circle at 8px 8px,#FFE9B0 0 1.7px,#7A5A20 2.5px,rgba(0,0,0,.5) 3.3px,transparent 4px),
+    radial-gradient(circle at calc(100% - 8px) 8px,#FFE9B0 0 1.7px,#7A5A20 2.5px,rgba(0,0,0,.5) 3.3px,transparent 4px),
+    repeating-linear-gradient(93deg,rgba(0,0,0,.16) 0 2px,transparent 2px 7px,rgba(255,230,190,.05) 7px 9px,transparent 9px 15px),
+    linear-gradient(180deg,#57431F 0%,#3A2B12 55%,#251A0A 100%);
+  box-shadow:inset 0 1px 0 rgba(255,233,176,.5),inset 0 -8px 12px rgba(0,0,0,.55),
+    0 12px 20px rgba(0,0,0,.6);text-shadow:0 1px 2px rgba(0,0,0,.85);
+  animation:plaque-rise .9s ease-out}
+@keyframes plaque-rise{from{transform:translateY(20px) rotate(var(--tilt,0deg));opacity:0}
+  to{transform:translateY(0) rotate(var(--tilt,0deg));opacity:1}}
+#plaque-life{left:448px;top:450px;--tilt:-3deg;transform:rotate(-3deg);
+  color:#FFB9A6;border-color:#B85A3A;
+  background:
+    radial-gradient(circle at 8px 8px,#FFE9B0 0 1.7px,#7A5A20 2.5px,rgba(0,0,0,.5) 3.3px,transparent 4px),
+    radial-gradient(circle at calc(100% - 8px) 8px,#FFE9B0 0 1.7px,#7A5A20 2.5px,rgba(0,0,0,.5) 3.3px,transparent 4px),
+    repeating-linear-gradient(93deg,rgba(0,0,0,.16) 0 2px,transparent 2px 7px,rgba(255,230,190,.05) 7px 9px,transparent 9px 15px),
+    linear-gradient(180deg,#5E2E1A 0%,#40200F 55%,#2A1408 100%)}
+#plaque-mult{left:678px;top:436px;--tilt:2.5deg;transform:rotate(2.5deg)}
+.floater{position:absolute;z-index:12;font-weight:900;text-shadow:0 3px 10px rgba(0,0,0,.75);
+  animation:floatup 1.5s ease-out forwards;pointer-events:none}
+@keyframes floatup{from{transform:translateY(0);opacity:1}to{transform:translateY(-74px);opacity:0}}
+#toast{position:absolute;left:50%;top:212px;transform:translateX(-58%);z-index:9;font-size:19px;font-weight:900;
+  color:#FFFCF0;text-shadow:0 3px 12px #000;opacity:0;transition:opacity .25s;white-space:nowrap}
+/* ---------- overlays ---------- */
+.overlay{position:absolute;inset:0;z-index:20;display:none;flex-direction:column;align-items:center;justify-content:center;
+  background:radial-gradient(ellipse 95% 90% at 50% 40%,rgba(28,24,20,.965),rgba(16,15,15,.985));text-align:center;padding:30px 60px}
+.overlay.on{display:flex}
+.overlay h1{font-family:'Playfair Display',serif;font-size:76px;font-weight:900;line-height:1;letter-spacing:1px;
+  text-shadow:0 8px 34px rgba(0,0,0,.8)}
+.overlay h1 .burn{color:#DA702C}.overlay h1 .bank{color:#A9BC5F}
+.overlay .tagline{font-size:19px;color:#E6E4D9;margin-top:10px;max-width:820px;line-height:1.5}
+#title-keepers{width:880px;height:250px;object-fit:cover;object-position:top center;border-radius:16px;
+  border:3px solid rgba(208,162,21,.7);box-shadow:0 22px 54px rgba(0,0,0,.7);margin-bottom:20px}
+.how{display:flex;gap:16px;margin-top:20px}
+.how div{width:330px;padding:13px 16px;border-radius:14px;background:rgba(16,15,15,.72);
+  border:1px solid rgba(255,252,240,.25);font-size:14.5px;line-height:1.5;text-align:left}
+.how b{font-size:17px}.how .hb{color:#A9BC5F}.how .hu{color:#F0A36B}
+.diff-row{display:flex;gap:14px;margin-top:22px}
+.diff-btn,.big-btn{font-family:'Poppins',sans-serif;font-weight:900;cursor:pointer;border-radius:14px;
+  border:2px solid rgba(255,252,240,.4);background:rgba(40,39,38,.9);color:#FFFCF0;padding:13px 26px;font-size:17px}
+.diff-btn small{display:block;font-weight:400;font-size:12px;color:#CECDC3;margin-top:2px}
+.diff-btn:hover,.big-btn:hover{border-color:#D0A215;transform:translateY(-2px)}
+.big-btn{background:linear-gradient(180deg,#BC5215,#8C3A0E);border-color:#DA702C;font-size:21px;padding:15px 44px;margin-top:24px}
+#draft-ladder{display:flex;gap:12px;margin:14px 0 6px}
+.draft-rung{width:118px;text-align:center}
+.draft-rung img{width:118px;height:150px;object-fit:cover;object-position:top center;border-radius:11px;
+  border:2px solid rgba(255,252,240,.35);filter:grayscale(.8) brightness(.8)}
+.draft-rung.done img{filter:none;border-color:#879A39}
+.draft-rung.next img{filter:none;border-color:#D0A215;box-shadow:0 0 18px rgba(208,162,21,.6)}
+.draft-rung .nm{font-size:12.5px;font-weight:700;margin-top:5px;line-height:1.25}
+.draft-rung .tg{font-size:11.5px;color:#D0A215}
+#draft-options{display:flex;gap:18px;margin-top:18px}
+.draft-opt{width:300px;padding:18px;border-radius:16px;cursor:pointer;text-align:left;color:#FFFCF0;
+  background:linear-gradient(180deg,rgba(40,39,38,.96),rgba(28,27,26,.96));border:2px solid rgba(255,252,240,.3);
+  font-family:'Poppins',sans-serif;transition:transform .15s ease}
+.draft-opt:hover{transform:translateY(-4px);border-color:#D0A215}
+.draft-opt .kind{font-size:11px;letter-spacing:2.5px;color:#3AA99F;font-weight:900}
+.draft-opt .name{font-family:'Playfair Display',serif;font-size:25px;font-weight:900;margin:5px 0}
+.draft-opt .text{font-size:14px;line-height:1.5;color:#E6E4D9}
+.settle-stats{display:flex;gap:16px;margin-top:24px}
+.settle-stats>div{width:196px;padding:16px 10px;border-radius:15px;background:rgba(16,15,15,.75);
+  border:1px solid rgba(255,252,240,.28)}
+.settle-stats .num{font-size:42px;font-weight:900;color:#D0A215;line-height:1}
+.settle-stats .lab{font-size:11.5px;letter-spacing:1.8px;color:#CECDC3;margin-top:6px}
+body.shot .floater,body.shot .spark{animation:none;opacity:1}
+body.shot #burn-card,body.shot .burn-plaque{animation:none}
+#autotest-result{position:absolute;left:8px;bottom:8px;z-index:30;font-size:12px;color:#3AA99F}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="rail">
+    <div class="game-title"><span class="burn">BURN</span> OR <span class="bank">BANK</span></div>
+    <div class="subtitle">72 CARDS · 8 RIVER KEEPERS</div>
+    <div class="stat-label">SCORE</div>
+    <div id="score">0</div>
+    <div id="target-line">Keeper 1/8 · 0 / 45</div>
+    <div class="bar" id="target-bar"><i style="width:0%"></i></div>
+    <div class="stat-label">MULTIPLIER</div>
+    <div id="mult">×1</div>
+    <div class="stat-label">LIFE</div>
+    <div id="life">♥ 34</div>
+    <div class="bar" id="life-bar"><i style="width:100%"></i></div>
+    <div class="stat-label">DECK LEFT</div>
+    <div id="deck-line">67 / 72 cards</div>
+    <div id="depth"><b>72</b> unique cards<br><b>8</b> river keepers<br><b>12</b> relics to draft</div>
+    <div id="relics"></div>
+    <div id="best-line"></div>
+  </div>
+
+  <div id="ladder"></div>
+
+  <div id="keeper-panel">
+    <img id="keeper-img" src="assets/keeper1.jpg" alt="River keeper">
+    <div id="keeper-name"></div>
+    <div id="keeper-rule"></div>
+    <div id="keeper-threat"></div>
+  </div>
+  <div id="opp-hand"></div>
+
+  <div id="intent">
+    <div id="intent-banner">
+      <div id="intent-card"><div class="v">9</div><div class="s">♠</div></div>
+      <div id="intent-text">
+        <div class="will" id="intent-will">VEX WILL TAKE</div>
+        <div class="take" id="intent-take">9♠ OR BETTER</div>
+      </div>
+    </div>
+    <div id="intent-sub"></div>
+  </div>
+
+  <div id="toast"></div>
+
+  <div id="choices">
+    <button class="choice-btn" id="btn-bank">
+      <div class="verb">BANK ✓</div>
+      <div class="detail" id="bank-detail"></div>
+    </button>
+    <button class="choice-btn" id="btn-burn">
+      <div class="verb">BURN</div>
+      <div class="detail" id="burn-detail"></div>
+    </button>
+  </div>
+  <div id="selected-line"></div>
+  <div id="hand"></div>
+
+  <div id="burn-fx">
+    <div id="burn-shadow"></div>
+    <div id="burn-emberlight"></div>
+    <div id="burn-card"></div>
+    <div class="burn-plaque" id="plaque-life"></div>
+    <div class="burn-plaque" id="plaque-mult"></div>
+  </div>
+
+  <div class="overlay" id="title-screen">
+    <img id="title-keepers" src="assets/keepers.jpg" alt="The eight river keepers">
+    <h1><span class="burn">BURN</span> OR <span class="bank">BANK</span></h1>
+    <div class="tagline">72 cards. 8 river keepers. Every turn, one choice: bank a card for
+      points × multiplier — or burn it forever to raise the multiplier while your hand thins.</div>
+    <div class="how">
+      <div><b class="hb">BANK ✓</b><br>Beat the keeper's intent card to score value × multiplier.
+        Match the suit for a bonus step. Fall short and lose life equal to the gap.</div>
+      <div><b class="hu">BURN</b><br>Permanently burn a card: multiplier +1 (up to ×5),
+        but −2 life and one card gone from your finite 72-card deck.</div>
+    </div>
+    <div class="diff-row">
+      <button class="diff-btn" data-diff="calm">Calm Crossing<small>40 life · gentler targets</small></button>
+      <button class="diff-btn" data-diff="normal">River Run<small>34 life · the true crossing</small></button>
+      <button class="diff-btn" data-diff="ruthless">Flood Season<small>28 life · targets +15%</small></button>
+    </div>
+  </div>
+
+  <div class="overlay" id="draft-screen">
+    <h1 style="font-size:52px">KEEPER <span class="bank">BEATEN</span></h1>
+    <div class="tagline" id="draft-line"></div>
+    <div id="draft-ladder"></div>
+    <div id="draft-options"></div>
+  </div>
+
+  <div class="overlay" id="settle-screen">
+    <h1 id="settle-title"></h1>
+    <div class="tagline" id="settle-line"></div>
+    <div class="settle-stats" id="settle-stats"></div>
+    <button class="big-btn" id="btn-again">Cross the river again</button>
+  </div>
+
+  <div id="autotest-result"></div>
+</div>
+<script src="logic.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
