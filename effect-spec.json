@@ -1,0 +1,21 @@
+{
+ "effects": [
+  {
+   "name": "ember-warm-light",
+   "kind": "light",
+   "shape": "ellipse",
+   "falloff": "quadratic",
+   "radius_px": 59,
+   "peak_alpha": 0.18,
+   "feather_ratio": 0.9,
+   "hard_border": false,
+   "border_width_px": 0,
+   "in_scene_text": false,
+   "scene_markers": [],
+   "motivated_source": true,
+   "blend": "screen",
+   "cost_location": "hud",
+   "presentation": "v5 physical route, no rectangular glow and no large screen-blend halo: the v4 glow (404x344, peak 0.34) and flame-tongue screen layer are removed entirely. The only light left is a tiny ember warm light centred on the charred card, radius 59px (half the 118px card width), peak alpha 0.18, quadratic falloff. The burn itself is a physical object on the table: paper torn along an irregular jagged char line (multi-point clip-path, no straight edge), carbonised lower half with ash-grey patches and ember cracks, curled top flap (perspective rotateX + fold highlight/shadow), 34 sparks rising off the char edge, 12 ash fragments shed on the table, contact shadow under the card. Multiplier and life cost rise beside the card as small wood-and-brass plaques in the same material as the BANK/BURN boards; the selected-card hint line moved up under the buttons, clear of the burn. Peak frame: char line past half the card, sparks visible, buttons and hint fully readable."
+  }
+ ]
+}

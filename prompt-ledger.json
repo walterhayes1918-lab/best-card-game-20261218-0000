@@ -1,0 +1,62 @@
+{
+ "build": "best-card-game-20261218-0000",
+ "entries": [
+  {
+   "id": "keepers-sheet",
+   "kind": "character",
+   "tool": "media.image_gen (Muse image model)",
+   "exact_prompt": "High-detail hand-painted character design sheet for a warm river card game, eight original river keeper characters standing side by side in one row on a warm cream paper background (#FFFCF0), same painterly style, same scale, warm lantern light from upper left, no text, no labels. Exactly 8 distinct half-body figures with readable faces, layered clothing, props and faction colors, silhouettes all different: 1) elderly ferrywoman with silver bun, indigo shawl, holding a long oar; 2) broad alligator hunter man with scarred cheek, green oilskin coat, coiled rope over shoulder; 3) tall thin lighthouse night-watchman with brass lantern and navy greatcoat; 4) sly anthropomorphic red fox gambler in a burgundy waistcoat fanning playing cards; 5) cheerful teahouse owner woman with red hairpin, teal apron, holding a porcelain teapot; 6) weathered shipwreck captain with grey beard, torn captain coat and brass compass; 7) reed witch-doctor with woven reed hat, bone charms and purple robe holding a gourd; 8) gentle giant bridge troll-like man with mossy shoulders, huge hands, holding a stone lantern. Rich facial expressions, detailed fabric and material, soft contact shadows under each figure, muted warm Flexoki palette, no capsule people, no stick figures, no chibi, no flat vector, no fluorescent colors.",
+   "reference_images": [],
+   "candidates": [
+    {
+     "file": "game/assets/keepers.jpg",
+     "decision": "kept",
+     "reason": "All 8 silhouettes distinct, faces/clothing/props readable at full size and at 320px; cropped into keeper1-8.jpg portraits, compressed from the 1536x1024 generation."
+    }
+   ]
+  },
+  {
+   "id": "table-scene",
+   "kind": "scene",
+   "tool": "media.image_gen (Muse image model)",
+   "exact_prompt": "High-detail hand-painted card game table scene, wide 16:9 view looking slightly down at a warm wooden riverboat card table at dusk, painterly game art, muted warm Flexoki palette, warm lantern light from upper left. Foreground: polished dark wood table edge with stacked brass coins, a porcelain tea cup with steam, scattered playing-card backs with deep red river-wave pattern. Midground: a large quiet empty oval of green-brown felt in the center kept clear for cards, one lit paper river lantern glowing warmly at the left edge as a visible light source. Background: softly blurred river at dusk with floating lanterns, reeds and a distant arched bridge, lower contrast. Consistent perspective, contact shadows, rich wood grain and fabric texture, no people, no text, no UI, no flat infographic, no fluorescent colors.",
+   "reference_images": [],
+   "candidates": [
+    {
+     "file": "game/assets/table.jpg",
+     "decision": "kept",
+     "reason": "Quiet felt center holds the hand/choices, lantern at left is the motivated warm light source, river depth behind; resized to 1280x720."
+    }
+   ]
+  },
+  {
+   "id": "special-cards",
+   "kind": "prop",
+   "tool": "media.image_gen (Muse image model)",
+   "exact_prompt": "High-detail hand-painted playing card face illustrations, a clean 2x2 grid of four separate tall portrait card artworks on warm cream paper, same painterly style, warm lantern light from upper left, muted Flexoki palette, no text, no numbers, no letters. Top-left: an ornate brass hand mirror reflecting a river moon, teal and gold. Top-right: a playing card curling and burning with a warm orange flame and rising embers, deep red background. Bottom-left: a crescent moon over river reeds with floating lanterns, indigo and gold. Bottom-right: a heavy iron ship anchor wrapped in rope and river weed with brass coins, green and bronze. Each panel fully separated by cream gutters, rich material detail, no flat vector, no fluorescent colors.",
+   "reference_images": [],
+   "candidates": [
+    {
+     "file": "game/assets/special-mirror.jpg",
+     "decision": "kept",
+     "reason": "Mirror quadrant cropped; reads instantly as the Mirror special."
+    },
+    {
+     "file": "game/assets/special-fire.jpg",
+     "decision": "kept",
+     "reason": "Burning-card quadrant cropped; used for Twin Ember and Free Ember."
+    },
+    {
+     "file": "game/assets/special-moon.jpg",
+     "decision": "kept",
+     "reason": "Moon quadrant cropped; used for Moon Thief and Moon Tea."
+    },
+    {
+     "file": "game/assets/special-anchor.jpg",
+     "decision": "kept",
+     "reason": "Anchor quadrant cropped; used for Iron Anchor."
+    }
+   ]
+  }
+ ]
+}
